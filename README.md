@@ -38,17 +38,17 @@ lib/
 └── main.dart
 ```
 
-## Key Features
-- **100% Offline:** Zero network calls, zero Firebase/cloud dependencies, and built-in offline PostScript PDF fonts.
-- **Sequential Auto-Numbering:** Queries SQLite (`MAX(id)` and `sqlite_sequence`) to generate `INV-0001`, `INV-0002`, etc.
-- **Real-Time Calculations:** Live calculation of per-item `line_total`, `subtotal`, `discount`, `tax_amount`, and `grand_total` as you type.
-- **Offline A4 PDF Export:** Preview A4 PDFs inside the app, save to local device storage, print over Wi-Fi/Bluetooth, or share offline.
-- **Raw SQLite `.db` Backup:** Export or share the raw `.db` file directly from **Settings** so on-device data is never lost.
+## Documentation
+- [Clean Architecture Guide](docs/ARCHITECTURE.md)
+- [SQLite Database Schema](docs/DATABASE_SCHEMA.md)
+- [Offline A4 PDF Export](docs/PDF_EXPORT.md)
+- [Design System & Accessibility](docs/DESIGN_SYSTEM.md)
+- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSE)
 
 ## Getting Started
-If platform folders (`android/`, `ios/`) are not yet generated on your machine:
 ```bash
 flutter create .
 flutter pub get
+flutter test
 flutter run
 ```
