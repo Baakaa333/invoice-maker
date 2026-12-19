@@ -2,3 +2,4 @@
 
 - `2026-12-19T00:20:00Z` **chore(docs)**: record export filename reserved character review (#01)
 - `2026-12-19T06:10:19Z` **chore(docs)**: log invoice status badge tone mapping check (#02)
+- `2026-12-19T12:00:38Z` **chore(docs)**: note safe ratio helper zero denominator guard (#03)
