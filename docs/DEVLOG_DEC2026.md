@@ -10,3 +10,4 @@
 - `2026-12-21T06:57:38Z` **docs(analytics)**: record percentage clamp edge-case note (#03)
 - `2026-12-21T10:15:57Z` **chore(docs)**: record export filename reserved character review (#04)
 - `2026-12-21T13:34:17Z` **chore(docs)**: log invoice status badge tone mapping check (#05)
+- `2026-12-21T16:52:36Z` **chore(docs)**: note safe ratio helper zero denominator guard (#06)
