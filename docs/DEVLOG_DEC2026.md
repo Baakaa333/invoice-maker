@@ -20,3 +20,4 @@
 - `2026-12-22T07:32:36Z` **chore(docs)**: log invoice status badge tone mapping check (#06)
 - `2026-12-22T09:01:55Z` **chore(docs)**: note safe ratio helper zero denominator guard (#07)
 - `2026-12-22T10:29:15Z` **chore(docs)**: document due-date grace period boundary check (#08)
+- `2026-12-22T11:58:34Z` **test(core)**: record core utility test case review note (#09)
