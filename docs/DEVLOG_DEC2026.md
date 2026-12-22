@@ -16,3 +16,4 @@
 - `2026-12-22T01:38:19Z` **docs(pdf)**: log PDF export filename consistency note (#02)
 - `2026-12-22T03:07:38Z` **docs(backup)**: note backup timestamp naming review checkpoint (#03)
 - `2026-12-22T04:35:57Z` **docs(analytics)**: record percentage clamp edge-case note (#04)
+- `2026-12-22T06:04:17Z` **chore(docs)**: record export filename reserved character review (#05)
