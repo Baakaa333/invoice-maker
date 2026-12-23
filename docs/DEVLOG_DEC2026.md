@@ -32,3 +32,4 @@
 - `2026-12-24T20:41:00Z` **test(core)**: note tax_normalizer rounding verification check (ext #4)
 - `2026-12-23T00:30:00Z` **chore(docs)**: record string_truncate boundary review (batch #01)
 - `2026-12-23T04:20:23Z` **chore(docs)**: log tax_normalizer range clamp check (batch #02)
+- `2026-12-23T08:10:46Z` **test(core)**: note core utility edge-case review (batch #03)
