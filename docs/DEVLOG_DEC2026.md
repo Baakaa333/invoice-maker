@@ -30,3 +30,4 @@
 - `2026-12-24T11:36:00Z` **chore(docs)**: log tax rate percentage clamping review (ext #2)
 - `2026-12-24T17:05:00Z` **test(core)**: note string_truncate edge-case coverage check (ext #3)
 - `2026-12-24T20:41:00Z` **test(core)**: note tax_normalizer rounding verification check (ext #4)
+- `2026-12-23T00:30:00Z` **chore(docs)**: record string_truncate boundary review (batch #01)
