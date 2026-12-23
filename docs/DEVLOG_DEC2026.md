@@ -22,3 +22,4 @@
 - `2026-12-22T10:29:15Z` **chore(docs)**: document due-date grace period boundary check (#08)
 - `2026-12-22T11:58:34Z` **test(core)**: record core utility test case review note (#09)
 - `2026-12-22T13:26:53Z` **docs(pdf)**: log PDF export filename consistency note (#10)
+- `2026-12-23T08:15:00Z` **chore(docs)**: record string truncation ellipsis length check (ext #1)
