@@ -28,3 +28,4 @@
 - `2026-12-23T19:54:00Z` **test(core)**: note tax_normalizer rounding verification check (ext #4)
 - `2026-12-24T09:12:00Z` **chore(docs)**: record string truncation ellipsis length check (ext #1)
 - `2026-12-24T11:36:00Z` **chore(docs)**: log tax rate percentage clamping review (ext #2)
+- `2026-12-24T17:05:00Z` **test(core)**: note string_truncate edge-case coverage check (ext #3)
