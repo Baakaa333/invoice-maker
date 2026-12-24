@@ -39,3 +39,4 @@
 - `2026-12-24T00:30:00Z` **chore(docs)**: record string_truncate boundary review (batch #01)
 - `2026-12-24T04:20:23Z` **chore(docs)**: log tax_normalizer range clamp check (batch #02)
 - `2026-12-24T08:10:46Z` **test(core)**: note core utility edge-case review (batch #03)
+- `2026-12-24T12:00:10Z` **docs(pdf)**: record export filename consistency note (batch #04)
