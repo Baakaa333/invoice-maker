@@ -52,3 +52,4 @@
 - `2026-12-25T07:58:43Z` **chore(docs)**: log tax_normalizer range clamp check (batch #08)
 - `2026-12-25T09:05:07Z` **test(core)**: note core utility edge-case review (batch #09)
 - `2026-12-25T10:11:30Z` **docs(pdf)**: record export filename consistency note (batch #10)
+- `2026-12-25T11:17:53Z` **docs(analytics)**: note ratio helper rounding review (batch #11)
