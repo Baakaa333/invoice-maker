@@ -50,3 +50,4 @@
 - `2026-12-25T05:46:56Z` **docs(release)**: log late-December utility audit note (batch #06)
 - `2026-12-25T06:52:20Z` **chore(docs)**: record string_truncate boundary review (batch #07)
 - `2026-12-25T07:58:43Z` **chore(docs)**: log tax_normalizer range clamp check (batch #08)
+- `2026-12-25T09:05:07Z` **test(core)**: note core utility edge-case review (batch #09)
