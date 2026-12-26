@@ -60,3 +60,4 @@
 - `2026-12-26T04:52:00Z` **chore(docs)**: record filename_sanitizer reserved-char recheck (more #01)
 - `2026-12-26T10:03:00Z` **chore(docs)**: note status_badge_meta mapping recheck (more #02)
 - `2026-12-26T15:09:00Z` **chore(docs)**: log ratio_helper clamp recheck (more #03)
+- `2026-12-26T19:58:00Z` **chore(docs)**: record grace_period boundary recheck (more #04)
