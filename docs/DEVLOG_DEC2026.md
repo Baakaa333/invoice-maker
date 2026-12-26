@@ -58,3 +58,4 @@
 - `2026-12-26T13:14:00Z` **chore(docs)**: note tax_normalizer clamping verification (#02)
 - `2026-12-26T18:40:00Z` **docs(release)**: log Dec 26 utility audit checkpoint (#03)
 - `2026-12-26T04:52:00Z` **chore(docs)**: record filename_sanitizer reserved-char recheck (more #01)
+- `2026-12-26T10:03:00Z` **chore(docs)**: note status_badge_meta mapping recheck (more #02)
