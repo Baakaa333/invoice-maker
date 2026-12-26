@@ -61,3 +61,4 @@
 - `2026-12-26T10:03:00Z` **chore(docs)**: note status_badge_meta mapping recheck (more #02)
 - `2026-12-26T15:09:00Z` **chore(docs)**: log ratio_helper clamp recheck (more #03)
 - `2026-12-26T19:58:00Z` **chore(docs)**: record grace_period boundary recheck (more #04)
+- `2026-12-26T23:48:00Z` **chore(docs)**: note amount_in_words helper review (more #05)
