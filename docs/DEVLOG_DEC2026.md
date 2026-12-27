@@ -68,3 +68,4 @@
 - `2026-12-27T13:05:00Z` **chore(docs)**: note offline reminder due-date comparison review (#06)
 - `2026-12-27T14:10:00Z` **chore(docs)**: record inventory stock non-negative guard check (#07)
 - `2026-12-27T15:15:00Z` **chore(docs)**: log web SQLite worker asset path check (#08)
+- `2026-12-27T16:20:00Z` **chore(docs)**: note line-item image URL fallback check (#09)
