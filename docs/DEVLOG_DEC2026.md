@@ -65,3 +65,4 @@
 - `2026-12-27T10:10:00Z` **chore(docs)**: record KhataBalance two-decimal rounding check (#03)
 - `2026-12-27T11:05:00Z` **chore(docs)**: note BS date converter boundary audit (#04)
 - `2026-12-27T12:00:00Z` **chore(docs)**: log party Khata paid/due total consistency check (#05)
+- `2026-12-27T13:05:00Z` **chore(docs)**: note offline reminder due-date comparison review (#06)
