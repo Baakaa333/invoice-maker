@@ -15,10 +15,10 @@ class CurrencyPresets {
 
   static const List<CurrencyPreset> supported = [
     CurrencyPreset(code: 'NPR', symbol: 'Rs.', label: 'Nepalese Rupee (Rs.)'),
-    CurrencyPreset(code: 'INR', symbol: 'â‚¹', label: 'Indian Rupee (â‚¹)'),
-    CurrencyPreset(code: 'USD', symbol: r'$', label: 'US Dollar ($)'),
-    CurrencyPreset(code: 'EUR', symbol: 'â‚¬', label: 'Euro (â‚¬)'),
-    CurrencyPreset(code: 'GBP', symbol: 'Â£', label: 'British Pound (Â£)'),
+    CurrencyPreset(code: 'INR', symbol: '₹', label: 'Indian Rupee (₹)'),
+    CurrencyPreset(code: 'USD', symbol: r'$', label: r'US Dollar ($)'),
+    CurrencyPreset(code: 'EUR', symbol: '€', label: 'Euro (€)'),
+    CurrencyPreset(code: 'GBP', symbol: '£', label: 'British Pound (£)'),
   ];
 
   static CurrencyPreset resolveBySymbol(String symbol) {

@@ -11,11 +11,13 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
   @override
   Future<List<Invoice>> getAllInvoices({
     InvoiceStatus? statusFilter,
+    InvoiceDocType? docTypeFilter,
     String? searchQuery,
     int? clientId,
   }) async {
     final models = await _localDataSource.getAllInvoices(
       statusFilter: statusFilter?.dbValue,
+      docTypeFilter: docTypeFilter?.dbValue,
       searchQuery: searchQuery,
       clientId: clientId,
     );
@@ -48,6 +50,18 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
   @override
   Future<void> updateInvoiceStatus(int id, InvoiceStatus status) {
     return _localDataSource.updateInvoiceStatus(id, status.dbValue);
+  }
+
+  @override
+  Future<Invoice> convertEstimateToInvoice(
+    int estimateId, {
+    String prefix = 'INV',
+  }) async {
+    final model = await _localDataSource.convertEstimateToInvoice(
+      estimateId,
+      prefix: prefix,
+    );
+    return model.toEntity();
   }
 
   @override

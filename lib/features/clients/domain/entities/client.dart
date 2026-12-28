@@ -1,3 +1,20 @@
+enum PartyType {
+  customer('CUSTOMER', 'Customer'),
+  supplier('SUPPLIER', 'Supplier');
+
+  const PartyType(this.dbValue, this.label);
+
+  final String dbValue;
+  final String label;
+
+  static PartyType fromDb(String? raw) {
+    if (raw != null && raw.trim().toUpperCase() == 'SUPPLIER') {
+      return PartyType.supplier;
+    }
+    return PartyType.customer;
+  }
+}
+
 class Client {
   const Client({
     this.id,
@@ -5,6 +22,9 @@ class Client {
     this.phone,
     this.email,
     this.address,
+    this.partyType = PartyType.customer,
+    this.panNumber,
+    this.openingBalance = 0.0,
     required this.createdAt,
   });
 
@@ -13,7 +33,15 @@ class Client {
   final String? phone;
   final String? email;
   final String? address;
+  final PartyType partyType;
+  final String? panNumber;
+
+  /// Positive = To Receive (Receivable), Negative = To Pay (Payable).
+  final double openingBalance;
   final DateTime createdAt;
+
+  bool get isSupplier => partyType == PartyType.supplier;
+  bool get isCustomer => partyType == PartyType.customer;
 
   Client copyWith({
     int? id,
@@ -21,6 +49,9 @@ class Client {
     String? phone,
     String? email,
     String? address,
+    PartyType? partyType,
+    String? panNumber,
+    double? openingBalance,
     DateTime? createdAt,
   }) {
     return Client(
@@ -29,6 +60,9 @@ class Client {
       phone: phone ?? this.phone,
       email: email ?? this.email,
       address: address ?? this.address,
+      partyType: partyType ?? this.partyType,
+      panNumber: panNumber ?? this.panNumber,
+      openingBalance: openingBalance ?? this.openingBalance,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -42,9 +76,22 @@ class Client {
         other.phone == phone &&
         other.email == email &&
         other.address == address &&
+        other.partyType == partyType &&
+        other.panNumber == panNumber &&
+        other.openingBalance == openingBalance &&
         other.createdAt == createdAt;
   }
 
   @override
-  int get hashCode => Object.hash(id, name, phone, email, address, createdAt);
+  int get hashCode => Object.hash(
+        id,
+        name,
+        phone,
+        email,
+        address,
+        partyType,
+        panNumber,
+        openingBalance,
+        createdAt,
+      );
 }

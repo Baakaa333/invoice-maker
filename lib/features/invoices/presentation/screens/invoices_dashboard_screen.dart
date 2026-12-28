@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/bs_date_converter.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../business_profile/domain/entities/business_profile.dart';
 import '../../../business_profile/presentation/providers/business_profile_providers.dart';
+import '../../../reminders/data/reminder_repository.dart';
+import '../../../reminders/presentation/reminders_ui.dart';
 import '../../domain/entities/invoice.dart';
 import '../providers/invoice_providers.dart';
 import '../widgets/invoice_status_badge.dart';
@@ -29,9 +33,11 @@ class _InvoicesDashboardScreenState
     super.dispose();
   }
 
-  Future<void> _openCreateInvoice() async {
+  Future<void> _openCreate(InvoiceDocType docType) async {
     final createdId = await Navigator.of(context).push<int>(
-      MaterialPageRoute(builder: (_) => const CreateInvoiceScreen()),
+      MaterialPageRoute(
+        builder: (_) => CreateInvoiceScreen(initialDocType: docType),
+      ),
     );
     if (createdId != null && mounted) {
       await Navigator.of(context).push(
@@ -45,403 +51,367 @@ class _InvoicesDashboardScreenState
   @override
   Widget build(BuildContext context) {
     final invoicesAsync = ref.watch(invoicesProvider);
-    final summaryAsync = ref.watch(invoiceSummaryProvider);
     final selectedStatus = ref.watch(invoiceStatusFilterProvider);
+    final selectedDocType = ref.watch(invoiceDocTypeFilterProvider);
     final searchQuery = ref.watch(invoiceSearchQueryProvider);
     final profile =
         ref.watch(businessProfileProvider).valueOrNull ?? BusinessProfile.defaults();
+    final uiPrefs = ref.watch(uiPreferencesProvider);
     final symbol = profile.currencySymbol;
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          profile.businessName.isEmpty ? 'Invoices' : profile.businessName,
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: FilledButton.icon(
-              onPressed: _openCreateInvoice,
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('New invoice'),
-            ),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 960),
-            child: CustomScrollView(
-              slivers: [
-                // Financial Ledger Summary Strip (single flat bordered surface, no nested cards)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                    child: summaryAsync.when(
-                      loading: () => const SizedBox.shrink(),
-                      error: (_, __) => const SizedBox.shrink(),
-                      data: (summary) => Card(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 16,
-                          ),
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              final compact = constraints.maxWidth < 520;
-                              final metrics = [
-                                _LedgerMetric(
-                                  label: 'Collected',
-                                  value: AppFormatters.currency(
-                                    summary.totalCollected,
-                                    symbol: symbol,
-                                  ),
-                                ),
-                                _LedgerMetric(
-                                  label: 'Unpaid',
-                                  value: AppFormatters.currency(
-                                    summary.totalUnpaid,
-                                    symbol: symbol,
-                                  ),
-                                ),
-                                _LedgerMetric(
-                                  label: summary.overdueCount > 0
-                                      ? 'Overdue (${summary.overdueCount})'
-                                      : 'Overdue',
-                                  value: AppFormatters.currency(
-                                    summary.totalOverdue,
-                                    symbol: symbol,
-                                  ),
-                                  highlightError: summary.totalOverdue > 0,
-                                ),
-                              ];
-
-                              if (compact) {
-                                return Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Expanded(child: metrics[0]),
-                                        const SizedBox(width: 12),
-                                        Expanded(child: metrics[1]),
-                                      ],
-                                    ),
-                                    const Padding(
-                                      padding:
-                                          EdgeInsets.symmetric(vertical: 12),
-                                      child: Divider(),
-                                    ),
-                                    Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: metrics[2],
-                                    ),
-                                  ],
-                                );
-                              }
-
-                              return IntrinsicHeight(
-                                child: Row(
-                                  children: [
-                                    Expanded(child: metrics[0]),
-                                    const VerticalDivider(width: 28),
-                                    Expanded(child: metrics[1]),
-                                    const VerticalDivider(width: 28),
-                                    Expanded(child: metrics[2]),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 980),
+        child: CustomScrollView(
+          slivers: [
+            // Top Action & DocType Filter Strip
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 10,
+                  children: [
+                    SegmentedButton<InvoiceDocType?>(
+                      segments: const [
+                        ButtonSegment(value: null, label: Text('All')),
+                        ButtonSegment(
+                          value: InvoiceDocType.invoice,
+                          label: Text('Invoices'),
                         ),
-                      ),
+                        ButtonSegment(
+                          value: InvoiceDocType.estimate,
+                          label: Text('Estimates'),
+                        ),
+                      ],
+                      selected: {selectedDocType},
+                      onSelectionChanged: (s) => ref
+                          .read(invoiceDocTypeFilterProvider.notifier)
+                          .state = s.first,
                     ),
-                  ),
-                ),
-
-                // Search & Status Filter Chips
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        TextField(
-                          controller: _searchController,
-                          onChanged: (value) {
-                            ref
-                                .read(invoiceSearchQueryProvider.notifier)
-                                .state = value;
-                          },
-                          decoration: InputDecoration(
-                            labelText: 'Search invoices',
-                            hintText: 'Filter by invoice number or client name',
-                            prefixIcon: const Icon(Icons.search_rounded),
-                            suffixIcon: searchQuery.isNotEmpty
-                                ? IconButton(
-                                    tooltip: 'Clear search',
-                                    onPressed: () {
-                                      _searchController.clear();
-                                      ref
-                                          .read(
-                                            invoiceSearchQueryProvider.notifier,
-                                          )
-                                          .state = '';
-                                    },
-                                    icon: const Icon(Icons.close_rounded),
-                                  )
-                                : null,
+                        OutlinedButton.icon(
+                          onPressed: () =>
+                              _openCreate(InvoiceDocType.estimate),
+                          icon: const Icon(
+                            Icons.request_quote_outlined,
+                            size: 18,
                           ),
+                          label: const Text('New estimate'),
                         ),
-                        const SizedBox(height: 12),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
-                              ChoiceChip(
-                                label: const Text('All'),
-                                selected: selectedStatus == null,
-                                onSelected: (_) => ref
-                                    .read(invoiceStatusFilterProvider.notifier)
-                                    .state = null,
-                              ),
-                              const SizedBox(width: 8),
-                              for (final status in InvoiceStatus.values) ...[
-                                ChoiceChip(
-                                  label: Text(status.label),
-                                  selected: selectedStatus == status,
-                                  onSelected: (_) => ref
-                                      .read(
-                                        invoiceStatusFilterProvider.notifier,
-                                      )
-                                      .state = status,
-                                ),
-                                const SizedBox(width: 8),
-                              ],
-                            ],
-                          ),
+                        const SizedBox(width: 8),
+                        FilledButton.icon(
+                          onPressed: () => _openCreate(InvoiceDocType.invoice),
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: const Text('New invoice'),
                         ),
-                        const SizedBox(height: 12),
                       ],
                     ),
-                  ),
+                  ],
                 ),
+              ),
+            ),
 
-                // Invoice List
-                invoicesAsync.when(
-                  loading: () => const SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                  error: (err, _) => SliverFillRemaining(
+            // Search & Status Chips
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      controller: _searchController,
+                      onChanged: (v) => ref
+                          .read(invoiceSearchQueryProvider.notifier)
+                          .state = v,
+                      decoration: InputDecoration(
+                        labelText: 'Search by invoice/estimate # or party name',
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        suffixIcon: searchQuery.isNotEmpty
+                            ? IconButton(
+                                onPressed: () {
+                                  _searchController.clear();
+                                  ref
+                                      .read(invoiceSearchQueryProvider.notifier)
+                                      .state = '';
+                                },
+                                icon: const Icon(Icons.close_rounded),
+                              )
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          ChoiceChip(
+                            label: const Text('All statuses'),
+                            selected: selectedStatus == null,
+                            onSelected: (_) => ref
+                                .read(invoiceStatusFilterProvider.notifier)
+                                .state = null,
+                          ),
+                          const SizedBox(width: 8),
+                          for (final s in InvoiceStatus.displayStatuses) ...[
+                            ChoiceChip(
+                              label: Text(s.label),
+                              selected: selectedStatus == s,
+                              onSelected: (_) => ref
+                                  .read(invoiceStatusFilterProvider.notifier)
+                                  .state = s,
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                ),
+              ),
+            ),
+
+            // List
+            invoicesAsync.when(
+              loading: () => const SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(child: CircularProgressIndicator()),
+              ),
+              error: (err, _) => SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(child: Text('Error: $err')),
+              ),
+              data: (invoices) {
+                if (invoices.isEmpty) {
+                  return SliverFillRemaining(
                     hasScrollBody: false,
                     child: Center(
                       child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text('Could not load invoices: $err'),
+                        padding: const EdgeInsets.all(28),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.receipt_long_outlined,
+                              size: 44,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(height: 12),
+                            const Text(
+                              'No invoices or estimates found',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Create VAT/PAN invoices or quotations with instant A4 & Thermal 80mm PDF export.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            FilledButton.icon(
+                              onPressed: () =>
+                                  _openCreate(InvoiceDocType.invoice),
+                              icon: const Icon(Icons.add_rounded, size: 18),
+                              label: const Text('Create first invoice'),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  data: (invoices) {
-                    if (invoices.isEmpty) {
-                      final hasFilter =
-                          selectedStatus != null || searchQuery.trim().isNotEmpty;
-                      return SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Center(
+                  );
+                }
+
+                return SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+                  sliver: SliverList.separated(
+                    itemCount: invoices.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final inv = invoices[index];
+                      final due = inv.balanceDue;
+                      return Card(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: inv.id == null
+                              ? null
+                              : () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => InvoiceDetailScreen(
+                                        invoiceId: inv.id!,
+                                      ),
+                                    ),
+                                  );
+                                },
                           child: Padding(
-                            padding: const EdgeInsets.all(28),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
+                            padding: const EdgeInsets.all(16),
+                            child: Row(
                               children: [
-                                Icon(
-                                  Icons.receipt_long_outlined,
-                                  size: 44,
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                                const SizedBox(height: 14),
-                                Text(
-                                  hasFilter
-                                      ? 'No matching invoices'
-                                      : 'No invoices created yet',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.w600),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  hasFilter
-                                      ? 'Clear the active filter or create a new invoice.'
-                                      : 'Create your first offline invoice and export a printable A4 PDF.',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: colorScheme.onSurfaceVariant,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Wrap(
+                                        crossAxisAlignment:
+                                            WrapCrossAlignment.center,
+                                        spacing: 8,
+                                        runSpacing: 4,
+                                        children: [
+                                          Text(
+                                            inv.invoiceNumber,
+                                            style: TextStyle(
+                                              fontFamily: 'monospace',
+                                              fontSize: 13.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: colorScheme.primary,
+                                            ),
+                                          ),
+                                          if (inv.isEstimate)
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 7,
+                                                vertical: 2,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFFEFF6FF),
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
+                                              ),
+                                              child: const Text(
+                                                'Estimate',
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: AppTheme.primaryIndigo,
+                                                ),
+                                              ),
+                                            ),
+                                          InvoiceStatusBadge(
+                                            status: inv.status,
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        inv.clientName ??
+                                            'Party #${inv.clientId}',
+                                        style: const TextStyle(
+                                          fontSize: 15.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        '${BsDateConverter.formatDate(inv.issueDate, mode: uiPrefs.calendarMode, nepali: uiPrefs.isNepali)}  •  ${inv.items.length} item(s)',
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          color: colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                const SizedBox(height: 18),
-                                FilledButton.icon(
-                                  onPressed: _openCreateInvoice,
-                                  icon: const Icon(Icons.add_rounded, size: 18),
-                                  label: const Text('Create invoice'),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      AppFormatters.currency(
+                                        inv.grandTotal,
+                                        symbol: symbol,
+                                      ),
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w800,
+                                        fontFeatures: AppTheme.tabularNums,
+                                      ),
+                                    ),
+                                    if (!inv.isEstimate && due > 0.01)
+                                      Text(
+                                        'Due: ${AppFormatters.currency(due, symbol: symbol)}',
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppTheme.roseRed,
+                                          fontFeatures: AppTheme.tabularNums,
+                                        ),
+                                      )
+                                    else if (!inv.isEstimate &&
+                                        inv.effectivePaid > 0.01)
+                                      Text(
+                                        'Paid: ${AppFormatters.currency(inv.effectivePaid, symbol: symbol)}',
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppTheme.emeraldGreen,
+                                          fontFeatures: AppTheme.tabularNums,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(width: 4),
+                                IconButton(
+                                  tooltip: 'Set reminder',
+                                  onPressed: () => AddReminderDialog.show(
+                                    context,
+                                    initialTitle: inv.isEstimate
+                                        ? 'Give order / follow up ${inv.invoiceNumber}'
+                                        : 'Payment due: ${inv.invoiceNumber}',
+                                    initialCategory: inv.isEstimate
+                                        ? ReminderCategory.order
+                                        : ReminderCategory.invoice,
+                                    linkedId: inv.id,
+                                    initialDueAt: inv.dueDate,
+                                    initialNotes: !inv.isEstimate && due > 0.01
+                                        ? '${inv.clientName ?? 'Party'} • Due: ${AppFormatters.currency(due, symbol: symbol)}'
+                                        : (inv.clientName ?? ''),
+                                  ),
+                                  icon: const Icon(
+                                    Icons.notifications_outlined,
+                                    size: 20,
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Edit',
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => CreateInvoiceScreen(
+                                          existingInvoice: inv,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  icon: const Icon(
+                                    Icons.edit_outlined,
+                                    size: 20,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                         ),
                       );
-                    }
-
-                    return SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
-                      sliver: SliverList.separated(
-                        itemCount: invoices.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 10),
-                        itemBuilder: (context, index) {
-                          final invoice = invoices[index];
-                          return Card(
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(14),
-                              onTap: () {
-                                if (invoice.id == null) return;
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => InvoiceDetailScreen(
-                                      invoiceId: invoice.id!,
-                                    ),
-                                  ),
-                                );
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Text(
-                                                invoice.invoiceNumber,
-                                                style: TextStyle(
-                                                  fontFamily: 'monospace',
-                                                  fontSize: 13.5,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: colorScheme.primary,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 10),
-                                              InvoiceStatusBadge(
-                                                status: invoice.status,
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 6),
-                                          Text(
-                                            invoice.clientName ??
-                                                'Client #${invoice.clientId}',
-                                            style: const TextStyle(
-                                              fontSize: 15.5,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 3),
-                                          Text(
-                                            'Due ${AppFormatters.date(invoice.dueDate)}  •  ${invoice.items.length} ${invoice.items.length == 1 ? 'item' : 'items'}',
-                                            style: TextStyle(
-                                              fontSize: 12.5,
-                                              color:
-                                                  colorScheme.onSurfaceVariant,
-                                              fontFeatures:
-                                                  AppTheme.tabularNums,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.end,
-                                      children: [
-                                        Text(
-                                          AppFormatters.currency(
-                                            invoice.grandTotal,
-                                            symbol: symbol,
-                                          ),
-                                          style: const TextStyle(
-                                            fontSize: 16.5,
-                                            fontWeight: FontWeight.w700,
-                                            fontFeatures: AppTheme.tabularNums,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Icon(
-                                          Icons.chevron_right_rounded,
-                                          size: 20,
-                                          color: colorScheme.onSurfaceVariant,
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ],
+                    },
+                  ),
+                );
+              },
             ),
-          ),
+          ],
         ),
       ),
-    );
-  }
-}
-
-class _LedgerMetric extends StatelessWidget {
-  const _LedgerMetric({
-    required this.label,
-    required this.value,
-    this.highlightError = false,
-  });
-
-  final String label;
-  final String value;
-  final bool highlightError;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w500,
-            color: colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 19,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.3,
-            color: highlightError ? colorScheme.error : colorScheme.onSurface,
-            fontFeatures: AppTheme.tabularNums,
-          ),
-        ),
-      ],
     );
   }
 }

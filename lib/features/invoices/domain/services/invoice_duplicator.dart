@@ -20,9 +20,13 @@ class InvoiceDuplicator {
     final clonedItems = source.items
         .map(
           (item) => InvoiceItem.calculated(
+            productId: item.productId,
             description: item.description,
+            unit: item.unit,
             quantity: item.quantity,
             unitPrice: item.unitPrice,
+            itemDiscount: item.itemDiscount,
+            imageUrl: item.imageUrl,
           ),
         )
         .toList();
@@ -31,10 +35,12 @@ class InvoiceDuplicator {
       items: clonedItems,
       taxRate: source.taxRate,
       discount: source.discount,
+      shippingCharge: source.shippingCharge,
     );
 
     return Invoice(
       invoiceNumber: nextInvoiceNumber,
+      docType: source.docType,
       clientId: source.clientId,
       clientName: source.clientName,
       issueDate: normalizedIssue,
@@ -43,8 +49,12 @@ class InvoiceDuplicator {
       taxRate: totals.taxRate,
       taxAmount: totals.taxAmount,
       discount: totals.discount,
+      shippingCharge: totals.shippingCharge,
       grandTotal: totals.grandTotal,
-      status: InvoiceStatus.unpaid,
+      paidAmount: 0.0,
+      vatEnabled: source.vatEnabled,
+      template: source.template,
+      status: InvoiceStatus.sent,
       notes: source.notes,
       items: clonedItems,
     );

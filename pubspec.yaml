@@ -11,6 +11,7 @@ dependencies:
     sdk: flutter
   flutter_riverpod: ^2.6.1
   sqflite: ^2.4.1
+  sqflite_common_ffi_web: ^1.0.0
   path: ^1.9.0
   shared_preferences: ^2.3.5
   pdf: ^3.11.3

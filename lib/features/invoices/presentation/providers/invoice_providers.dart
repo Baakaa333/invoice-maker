@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../business_profile/domain/entities/business_profile.dart';
 import '../../../business_profile/presentation/providers/business_profile_providers.dart';
+import '../../../inventory/presentation/providers/inventory_providers.dart';
 import '../../data/datasources/invoice_local_datasource.dart';
 import '../../data/repositories/invoice_repository_impl.dart';
 import '../../domain/entities/invoice.dart';
@@ -37,9 +38,12 @@ final invoiceStatusFilterProvider = StateProvider<InvoiceStatus?>(
   (ref) => null,
 );
 
+final invoiceDocTypeFilterProvider = StateProvider<InvoiceDocType?>(
+  (ref) => null,
+);
+
 final invoiceSearchQueryProvider = StateProvider<String>((ref) => '');
 
-/// Unfiltered invoice list used to compute accurate ledger summary metrics.
 final allInvoicesProvider = FutureProvider<List<Invoice>>((ref) {
   return ref.watch(invoiceRepositoryProvider).getAllInvoices();
 });
@@ -54,14 +58,14 @@ final invoiceSummaryProvider =
     int overdueCount = 0;
 
     for (final inv in invoices) {
-      switch (inv.status) {
-        case InvoiceStatus.paid:
-          collected += inv.grandTotal;
-        case InvoiceStatus.unpaid:
-          unpaid += inv.grandTotal;
-        case InvoiceStatus.overdue:
-          overdue += inv.grandTotal;
-          overdueCount++;
+      if (inv.isEstimate || inv.status == InvoiceStatus.draft) continue;
+      collected += inv.effectivePaid;
+      final due = inv.balanceDue;
+      if (inv.status == InvoiceStatus.overdue && due > 0) {
+        overdue += due;
+        overdueCount++;
+      } else if (due > 0) {
+        unpaid += due;
       }
     }
 
@@ -69,7 +73,7 @@ final invoiceSummaryProvider =
       totalCollected: collected,
       totalUnpaid: unpaid,
       totalOverdue: overdue,
-      totalInvoices: invoices.length,
+      totalInvoices: invoices.where((i) => !i.isEstimate).length,
       overdueCount: overdueCount,
     );
   });
@@ -80,7 +84,8 @@ final invoiceDetailProvider =
   return ref.watch(invoiceRepositoryProvider).getInvoiceById(invoiceId);
 });
 
-final nextInvoiceNumberProvider = FutureProvider.autoDispose<String>((ref) async {
+final nextInvoiceNumberProvider =
+    FutureProvider.autoDispose<String>((ref) async {
   final profile = await ref.watch(businessProfileProvider.future).catchError(
         (_) => BusinessProfile.defaults(),
       );
@@ -93,9 +98,11 @@ class InvoicesNotifier extends AsyncNotifier<List<Invoice>> {
   @override
   Future<List<Invoice>> build() {
     final status = ref.watch(invoiceStatusFilterProvider);
+    final docType = ref.watch(invoiceDocTypeFilterProvider);
     final search = ref.watch(invoiceSearchQueryProvider);
     return ref.watch(invoiceRepositoryProvider).getAllInvoices(
           statusFilter: status,
+          docTypeFilter: docType,
           searchQuery: search,
         );
   }
@@ -123,6 +130,17 @@ class InvoicesNotifier extends AsyncNotifier<List<Invoice>> {
     _refreshAll();
   }
 
+  Future<Invoice> convertEstimateToInvoice(int estimateId) async {
+    final profile =
+        ref.read(businessProfileProvider).valueOrNull ?? BusinessProfile.defaults();
+    final converted = await ref
+        .read(invoiceRepositoryProvider)
+        .convertEstimateToInvoice(estimateId, prefix: profile.invoicePrefix);
+    ref.invalidate(invoiceDetailProvider(estimateId));
+    _refreshAll();
+    return converted;
+  }
+
   Future<void> deleteInvoice(int id) async {
     final repo = ref.read(invoiceRepositoryProvider);
     await repo.deleteInvoice(id);
@@ -134,6 +152,8 @@ class InvoicesNotifier extends AsyncNotifier<List<Invoice>> {
     ref.invalidateSelf();
     ref.invalidate(allInvoicesProvider);
     ref.invalidate(nextInvoiceNumberProvider);
+    ref.invalidate(allProductsProvider);
+    ref.invalidate(productsProvider);
     ref.invalidate(databaseStatsProvider);
   }
 }

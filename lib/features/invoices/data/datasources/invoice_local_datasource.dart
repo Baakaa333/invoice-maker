@@ -9,8 +9,6 @@ class InvoiceLocalDataSource {
 
   final AppDatabase _appDatabase;
 
-  /// Marks any `UNPAID` invoices whose `due_date` is strictly before today
-  /// (`YYYY-MM-DD`) as `OVERDUE`.
   Future<void> markPastDueInvoicesOverdue() async {
     final db = await _appDatabase.database;
     final now = DateTime.now();
@@ -20,13 +18,15 @@ class InvoiceLocalDataSource {
     await db.update(
       AppDatabase.tableInvoices,
       {'status': 'OVERDUE'},
-      where: "status = 'UNPAID' AND due_date < ?",
+      where:
+          "doc_type = 'INVOICE' AND status IN ('UNPAID', 'SENT', 'PARTIAL') AND due_date < ?",
       whereArgs: [todayIso],
     );
   }
 
   Future<List<InvoiceModel>> getAllInvoices({
     String? statusFilter,
+    String? docTypeFilter,
     String? searchQuery,
     int? clientId,
   }) async {
@@ -36,9 +36,18 @@ class InvoiceLocalDataSource {
     final whereClauses = <String>[];
     final whereArgs = <Object?>[];
 
+    if (docTypeFilter != null && docTypeFilter.isNotEmpty) {
+      whereClauses.add('i.doc_type = ?');
+      whereArgs.add(docTypeFilter);
+    }
+
     if (statusFilter != null && statusFilter.isNotEmpty) {
-      whereClauses.add('i.status = ?');
-      whereArgs.add(statusFilter);
+      if (statusFilter == 'SENT' || statusFilter == 'UNPAID') {
+        whereClauses.add("i.status IN ('SENT', 'UNPAID')");
+      } else {
+        whereClauses.add('i.status = ?');
+        whereArgs.add(statusFilter);
+      }
     }
 
     if (clientId != null) {
@@ -66,7 +75,6 @@ class InvoiceLocalDataSource {
 
     if (rows.isEmpty) return const [];
 
-    // Hydrate all line items in a single batch query (avoids N+1 queries).
     final invoiceIds = rows.map((r) => r['id']! as int).toList();
     final placeholders = List.filled(invoiceIds.length, '?').join(', ');
     final itemRows = await db.query(
@@ -117,19 +125,16 @@ class InvoiceLocalDataSource {
     return InvoiceModel.fromMap(rows.first, items: items);
   }
 
-  /// Queries the last invoice ID (and `sqlite_sequence` fallback) to produce
-  /// sequential numbers: `INV-0001`, `INV-0002`, etc.
   Future<String> generateNextInvoiceNumber({String prefix = 'INV'}) async {
     final db = await _appDatabase.database;
-    final cleanPrefix = prefix.trim().isEmpty ? 'INV' : prefix.trim().toUpperCase();
+    final cleanPrefix =
+        prefix.trim().isEmpty ? 'INV' : prefix.trim().toUpperCase();
 
     final maxIdRows = await db.rawQuery(
       'SELECT MAX(id) AS max_id FROM ${AppDatabase.tableInvoices}',
     );
     int lastId = (maxIdRows.first['max_id'] as int?) ?? 0;
 
-    // Also inspect sqlite_sequence so deleting the latest invoice never reuses
-    // a number if sequential monotonicity is desired, and verify uniqueness.
     try {
       final seqRows = await db.rawQuery(
         'SELECT seq FROM sqlite_sequence WHERE name = ? LIMIT 1',
@@ -142,7 +147,7 @@ class InvoiceLocalDataSource {
         }
       }
     } on DatabaseException {
-      // sqlite_sequence is created lazily after the first AUTOINCREMENT insert.
+      // sqlite_sequence created after first insert.
     }
 
     int candidateNumber = lastId + 1;
@@ -171,18 +176,46 @@ class InvoiceLocalDataSource {
         model.toMap(),
       );
 
-      final batch = txn.batch();
+      final isRealInvoice =
+          model.docType == 'INVOICE' && model.status != 'DRAFT';
+
       for (final item in model.items) {
         final itemWithFk = InvoiceItemModel(
+          productId: item.productId,
           description: item.description,
+          unit: item.unit,
           quantity: item.quantity,
           unitPrice: item.unitPrice,
+          itemDiscount: item.itemDiscount,
           lineTotal: item.lineTotal,
+          imageUrl: item.imageUrl,
           invoiceId: invoiceId,
         );
-        batch.insert(AppDatabase.tableInvoiceItems, itemWithFk.toMap());
+        await txn.insert(AppDatabase.tableInvoiceItems, itemWithFk.toMap());
+
+        // Auto-deduct stock when an active invoice is created with linked products.
+        if (isRealInvoice && item.productId != null && item.quantity > 0) {
+          await txn.rawUpdate(
+            'UPDATE ${AppDatabase.tableProducts} SET stock_qty = stock_qty - ? WHERE id = ?',
+            [item.quantity, item.productId],
+          );
+        }
       }
-      await batch.commit(noResult: true);
+
+      // Log initial payment in ledger_entries if paidAmount > 0 on invoice creation.
+      if (model.docType == 'INVOICE' && model.paidAmount > 0) {
+        await txn.insert(AppDatabase.tableLedgerEntries, {
+          'entry_type': 'PAYMENT_IN',
+          'party_id': model.clientId,
+          'invoice_id': invoiceId,
+          'amount': model.paidAmount,
+          'payment_mode': 'CASH',
+          'category': 'Invoice Payment',
+          'entry_date': model.issueDate,
+          'notes': 'Payment on ${model.invoiceNumber}',
+          'created_at': DateTime.now().toIso8601String(),
+        });
+      }
 
       return invoiceId;
     });
@@ -212,10 +245,14 @@ class InvoiceLocalDataSource {
       final batch = txn.batch();
       for (final item in model.items) {
         final itemWithFk = InvoiceItemModel(
+          productId: item.productId,
           description: item.description,
+          unit: item.unit,
           quantity: item.quantity,
           unitPrice: item.unitPrice,
+          itemDiscount: item.itemDiscount,
           lineTotal: item.lineTotal,
+          imageUrl: item.imageUrl,
           invoiceId: invoiceId,
         );
         batch.insert(AppDatabase.tableInvoiceItems, itemWithFk.toMap());
@@ -226,12 +263,93 @@ class InvoiceLocalDataSource {
 
   Future<void> updateInvoiceStatus(int id, String statusDbValue) async {
     final db = await _appDatabase.database;
+    if (statusDbValue == 'PAID') {
+      final rows = await db.query(
+        AppDatabase.tableInvoices,
+        where: 'id = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+      if (rows.isNotEmpty) {
+        final inv = rows.first;
+        final grand = (inv['grand_total'] as num?)?.toDouble() ?? 0.0;
+        final paid = (inv['paid_amount'] as num?)?.toDouble() ?? 0.0;
+        final diff = grand - paid;
+        await db.transaction((txn) async {
+          await txn.update(
+            AppDatabase.tableInvoices,
+            {'status': 'PAID', 'paid_amount': grand},
+            where: 'id = ?',
+            whereArgs: [id],
+          );
+          if (diff > 0.01 && (inv['doc_type'] as String?) != 'ESTIMATE') {
+            final now = DateTime.now();
+            final today =
+                '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+            await txn.insert(AppDatabase.tableLedgerEntries, {
+              'entry_type': 'PAYMENT_IN',
+              'party_id': inv['client_id'],
+              'invoice_id': id,
+              'amount': diff,
+              'payment_mode': 'CASH',
+              'category': 'Invoice Settlement',
+              'entry_date': today,
+              'notes': 'Settled ${inv['invoice_number']}',
+              'created_at': now.toIso8601String(),
+            });
+          }
+        });
+        return;
+      }
+    }
+
     await db.update(
       AppDatabase.tableInvoices,
-      {'status': statusDbValue},
+      {
+        'status': statusDbValue,
+        if (statusDbValue == 'SENT' || statusDbValue == 'UNPAID')
+          'paid_amount': 0.0,
+      },
       where: 'id = ?',
       whereArgs: [id],
     );
+  }
+
+  Future<InvoiceModel> convertEstimateToInvoice(
+    int estimateId, {
+    String prefix = 'INV',
+  }) async {
+    final existing = await getInvoiceById(estimateId);
+    if (existing == null) {
+      throw StateError('Estimate #$estimateId not found.');
+    }
+    final nextNum = await generateNextInvoiceNumber(prefix: prefix);
+    final db = await _appDatabase.database;
+
+    await db.transaction((txn) async {
+      await txn.update(
+        AppDatabase.tableInvoices,
+        {
+          'doc_type': 'INVOICE',
+          'invoice_number': nextNum,
+          'status': 'SENT',
+        },
+        where: 'id = ?',
+        whereArgs: [estimateId],
+      );
+
+      for (final item in existing.items) {
+        if (item.productId != null && item.quantity > 0) {
+          await txn.rawUpdate(
+            'UPDATE ${AppDatabase.tableProducts} SET stock_qty = stock_qty - ? WHERE id = ?',
+            [item.quantity, item.productId],
+          );
+        }
+      }
+    });
+
+    final converted = await getInvoiceById(estimateId);
+    return converted!;
   }
 
   Future<void> deleteInvoice(int id) async {

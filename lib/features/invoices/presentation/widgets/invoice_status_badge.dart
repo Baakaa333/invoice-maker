@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/invoice.dart';
 
-/// Accessible status pill pairing a distinct icon with a sentence-case label
-/// and >=6:1 contrast colors (never conveying status through color alone).
+/// Accessible status pill supporting `Draft`, `Sent`, `Partial`, `Paid`, `Overdue`.
 class InvoiceStatusBadge extends StatelessWidget {
   const InvoiceStatusBadge({
     super.key,
@@ -29,17 +28,27 @@ class InvoiceStatusBadge extends StatelessWidget {
           palette.overdueForeground,
           Icons.error_outline_rounded,
         ),
-      InvoiceStatus.unpaid => (
+      InvoiceStatus.partial => (
           palette.unpaidBackground,
           palette.unpaidForeground,
-          Icons.schedule_rounded,
+          Icons.pie_chart_outline_rounded,
+        ),
+      InvoiceStatus.draft => (
+          palette.draftBackground,
+          palette.draftForeground,
+          Icons.edit_note_rounded,
+        ),
+      InvoiceStatus.sent || InvoiceStatus.unpaid => (
+          palette.sentBackground,
+          palette.sentForeground,
+          Icons.send_outlined,
         ),
     };
 
     return Semantics(
-      label: 'Invoice status: ${status.label}',
+      label: 'Status: ${status.label}',
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(8),
@@ -47,13 +56,13 @@ class InvoiceStatusBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 14, color: fg),
+            Icon(icon, size: 13.5, color: fg),
             const SizedBox(width: 5),
             Text(
               status.label,
               style: TextStyle(
                 color: fg,
-                fontSize: 12.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
             ),
