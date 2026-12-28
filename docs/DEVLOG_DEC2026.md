@@ -72,3 +72,4 @@
 - `2026-12-27T17:25:00Z` **docs(release)**: log Dec 27 Karobar Khata helper verification (#10)
 - `2026-12-28T09:30:00Z` **chore(docs)**: record PaymentProgress overpayment clamp check (#03)
 - `2026-12-28T10:05:00Z` **chore(docs)**: note ledger entry debit/credit sign audit (#04)
+- `2026-12-28T10:40:00Z` **chore(docs)**: log PDF line-item thumbnail spacing review (#05)
