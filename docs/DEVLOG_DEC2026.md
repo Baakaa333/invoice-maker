@@ -75,3 +75,4 @@
 - `2026-12-28T10:40:00Z` **chore(docs)**: log PDF line-item thumbnail spacing review (#05)
 - `2026-12-28T11:15:00Z` **chore(docs)**: note English localization label completeness check (#06)
 - `2026-12-28T11:50:00Z` **chore(docs)**: record backup export native/web branch check (#07)
+- `2026-12-28T12:25:00Z` **chore(docs)**: log smart dashboard receivable summary review (#08)
