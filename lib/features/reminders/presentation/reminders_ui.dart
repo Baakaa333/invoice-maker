@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../data/reminder_repository.dart';
+import '../services/notification_service.dart';
 
 String _formatReminderTime(DateTime dt) {
   return DateFormat('dd MMM yyyy, hh:mm a').format(dt);
@@ -113,6 +114,9 @@ class _AddReminderDialogState extends ConsumerState<AddReminderDialog> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
     try {
+      // Request notification permission directly from the user click gesture.
+      final granted =
+          await DeviceNotificationService.instance.requestPermission();
       await ref.read(remindersProvider.notifier).add(
             AppReminder(
               title: _titleController.text.trim(),
@@ -127,7 +131,11 @@ class _AddReminderDialogState extends ConsumerState<AddReminderDialog> {
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Reminder set for ${_formatReminderTime(_dueAt)}.'),
+          content: Text(
+            granted
+                ? 'Device notification scheduled for ${_formatReminderTime(_dueAt)}.'
+                : 'Reminder saved for ${_formatReminderTime(_dueAt)} (enable device notifications to get alerts).',
+          ),
         ),
       );
     } finally {
@@ -244,6 +252,30 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
       appBar: AppBar(
         title: const Text('Reminders'),
         actions: [
+          IconButton(
+            tooltip: 'Send test device notification',
+            onPressed: () async {
+              final ok =
+                  await DeviceNotificationService.instance.requestPermission();
+              if (!context.mounted) return;
+              if (!ok) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Allow notifications in your browser/device settings first.',
+                    ),
+                  ),
+                );
+                return;
+              }
+              await DeviceNotificationService.instance.showNow(
+                id: 999999,
+                title: 'Arish Craft Invoice',
+                body: 'Device notifications are enabled and working.',
+              );
+            },
+            icon: const Icon(Icons.notifications_active_outlined),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: FilledButton.icon(

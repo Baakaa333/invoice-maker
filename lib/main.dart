@@ -19,6 +19,7 @@ import 'features/ledger/data/ledger_repository.dart';
 import 'features/ledger/presentation/widgets/record_ledger_entry_sheet.dart';
 import 'features/reminders/data/reminder_repository.dart';
 import 'features/reminders/presentation/reminders_ui.dart';
+import 'features/reminders/services/notification_service.dart';
 import 'features/reports/presentation/screens/reports_screen.dart';
 
 final themeModeProvider = StateProvider<ThemeMode>((ref) => ThemeMode.light);
@@ -26,6 +27,7 @@ final themeModeProvider = StateProvider<ThemeMode>((ref) => ThemeMode.light);
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppDatabase.instance.database;
+  await DeviceNotificationService.instance.init();
   runApp(const ProviderScope(child: UnifiedAccountingApp()));
 }
 

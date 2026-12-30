@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../business_profile/presentation/providers/business_profile_providers.dart';
+import '../services/notification_service.dart';
 
 enum ReminderCategory {
   general('GENERAL', 'General'),
@@ -120,22 +121,39 @@ final reminderRepositoryProvider = Provider<ReminderRepository>((ref) {
 
 class RemindersNotifier extends AsyncNotifier<List<AppReminder>> {
   @override
-  Future<List<AppReminder>> build() {
-    return ref.watch(reminderRepositoryProvider).getReminders();
+  Future<List<AppReminder>> build() async {
+    final list = await ref.watch(reminderRepositoryProvider).getReminders();
+    await DeviceNotificationService.instance.syncAll(list);
+    return list;
   }
 
   Future<int> add(AppReminder reminder) async {
     final id = await ref.read(reminderRepositoryProvider).createReminder(reminder);
+    final saved = AppReminder(
+      id: id,
+      title: reminder.title,
+      category: reminder.category,
+      linkedId: reminder.linkedId,
+      dueAt: reminder.dueAt,
+      notes: reminder.notes,
+      isDone: reminder.isDone,
+      createdAt: reminder.createdAt,
+    );
+    await DeviceNotificationService.instance.schedule(saved);
     ref.invalidateSelf();
     return id;
   }
 
   Future<void> toggleDone(int id, bool isDone) async {
     await ref.read(reminderRepositoryProvider).setDone(id, isDone);
+    if (isDone) {
+      await DeviceNotificationService.instance.cancel(id);
+    }
     ref.invalidateSelf();
   }
 
   Future<void> remove(int id) async {
+    await DeviceNotificationService.instance.cancel(id);
     await ref.read(reminderRepositoryProvider).deleteReminder(id);
     ref.invalidateSelf();
   }
