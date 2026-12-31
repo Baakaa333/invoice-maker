@@ -70,3 +70,8 @@ app.*.map.json
 **/ios/Flutter/flutter_export_environment.sh
 **/ios/ServiceDefinitions.json
 **/ios/Runner/GeneratedPluginRegistrant.*
+
+# Node / MERN landing page
+**/node_modules/
+landing-mern/client/dist/
+landing-mern/server/.env
