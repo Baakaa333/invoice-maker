@@ -3,30 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arish Craft — Offline Invoice &amp; Karobar Khata for Android</title>
-  <meta name="description" content="Download Arish Craft Invoice & Karobar Khata APK for Android. 100% offline invoicing, party Khata ledger, inventory, PDF/thermal receipts, and device reminders." />
+  <title>Invoice Maker — Offline Billing &amp; Khata for Android</title>
+  <meta name="description" content="Download Invoice Maker APK for Android. Sleek, 100% offline invoicing, party Khata ledger, inventory tracking, PDF receipts, and device reminders." />
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-subtle: #f1f5f9;
-      --border: #e2e8f0;
-      --ink: #0f172a;
-      --ink-muted: #475569;
+      --bg: #0b1120;
+      --surface: #0f172a;
+      --surface-glass: rgba(15, 23, 42, 0.78);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --ink: #f8fafc;
+      --ink-muted: #94a3b8;
       --ink-soft: #64748b;
-      --indigo: #1e40af;
-      --indigo-hover: #1d4ed8;
-      --indigo-soft: #eff6ff;
-      --emerald: #059669;
-      --emerald-soft: #ecfdf5;
-      --rose: #e11d48;
-      --rose-soft: #fff1f2;
-      --amber: #d97706;
-      --amber-soft: #fffbeb;
-      --radius: 14px;
-      --radius-sm: 10px;
-      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-float: 0 18px 42px -16px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --emerald: #34d399;
+      --emerald-bg: rgba(52, 211, 153, 0.12);
+      --rose: #fb7185;
+      --rose-bg: rgba(251, 113, 133, 0.12);
       --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
 
@@ -41,9 +35,13 @@
     body {
       margin: 0;
       font-family: var(--font);
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -12%, rgba(99, 102, 241, 0.24), transparent 70%),
+        radial-gradient(ellipse 40% 35% at 85% 15%, rgba(16, 185, 129, 0.08), transparent 70%);
+      background-repeat: no-repeat;
       color: var(--ink);
-      line-height: 1.55;
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -54,22 +52,22 @@
 
     .container {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1060px;
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 0 24px;
     }
 
     .tabular {
       font-variant-numeric: tabular-nums;
     }
 
-    /* Sticky Header */
-    .site-header {
+    /* Header */
+    .header {
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: rgba(248, 250, 252, 0.88);
-      backdrop-filter: blur(10px);
+      z-index: 30;
+      background: rgba(11, 17, 32, 0.78);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
 
@@ -85,30 +83,28 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-weight: 800;
-      font-size: 16px;
+      font-weight: 700;
+      font-size: 15.5px;
       letter-spacing: -0.02em;
     }
 
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--indigo);
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #6366f1, #3b82f6);
       color: #ffffff;
       display: grid;
       place-items: center;
-      font-weight: 800;
-      font-size: 14px;
       flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 28px;
       font-size: 14px;
-      font-weight: 500;
       color: var(--ink-muted);
     }
 
@@ -123,13 +119,12 @@
       justify-content: center;
       gap: 8px;
       height: 44px;
-      padding: 0 20px;
-      border-radius: var(--radius-sm);
+      padding: 0 22px;
+      border-radius: 10px;
       font-size: 14.5px;
       font-weight: 600;
       border: 1px solid transparent;
-      cursor: pointer;
-      transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+      transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 120ms ease;
       white-space: nowrap;
     }
 
@@ -139,451 +134,368 @@
 
     .btn-sm {
       height: 36px;
-      padding: 0 14px;
+      padding: 0 15px;
       font-size: 13.5px;
+      border-radius: 8px;
     }
 
     .btn-primary {
-      background: var(--indigo);
+      background: var(--accent);
       color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 8px 24px -6px rgba(99, 102, 241, 0.55);
     }
 
     .btn-primary:hover {
-      background: var(--indigo-hover);
+      background: var(--accent-hover);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16) inset, 0 10px 28px -6px rgba(99, 102, 241, 0.7);
     }
 
-    .btn-outline {
-      background: var(--surface);
-      border-color: var(--border);
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--border-strong);
       color: var(--ink);
     }
 
-    .btn-outline:hover {
-      background: var(--surface-subtle);
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.09);
     }
 
     /* Hero */
     .hero {
-      padding: 56px 0 64px;
+      padding: 84px 0 64px;
+      text-align: center;
     }
 
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      align-items: center;
-      gap: 48px;
-    }
-
-    .pill {
+    .version-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 5px 12px;
+      padding: 5px 14px;
       border-radius: 999px;
-      background: var(--indigo-soft);
-      border: 1px solid #bfdbfe;
-      color: var(--indigo);
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #c7d2fe;
       font-size: 12.5px;
-      font-weight: 600;
-      margin-bottom: 18px;
+      font-weight: 500;
+      margin-bottom: 22px;
     }
 
-    .pill-dot {
-      width: 7px;
-      height: 7px;
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 999px;
       background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
     }
 
     h1 {
-      margin: 0 0 16px;
-      font-size: clamp(34px, 4.4vw, 50px);
-      line-height: 1.08;
-      letter-spacing: -0.03em;
+      margin: 0 auto 18px;
+      max-width: 760px;
+      font-size: clamp(38px, 5.4vw, 60px);
+      line-height: 1.06;
+      letter-spacing: -0.035em;
       font-weight: 800;
-      color: var(--ink);
+      background: linear-gradient(180deg, #ffffff 30%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
 
     .hero-sub {
-      margin: 0 0 28px;
-      font-size: 17px;
+      margin: 0 auto 32px;
+      max-width: 540px;
+      font-size: 17.5px;
       color: var(--ink-muted);
-      max-width: 500px;
+      line-height: 1.55;
     }
 
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .btn-lg {
-      height: 50px;
-      padding: 0 24px;
-      font-size: 15px;
-    }
-
-    .trust-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-size: 13px;
-      color: var(--ink-soft);
-      font-weight: 500;
-    }
-
-    .trust-row span {
+    .hero-cta {
       display: inline-flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 58px;
     }
 
-    /* App Preview Mockup */
-    .preview-wrap {
-      position: relative;
+    /* Dark Glass App Preview */
+    .preview-shell {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 1px;
+      border-radius: 17px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+      box-shadow: 0 32px 64px -24px rgba(0, 0, 0, 0.65);
     }
 
-    .app-frame {
+    .preview-card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      box-shadow: var(--shadow-float);
+      border-radius: 16px;
+      text-align: left;
       overflow: hidden;
     }
 
-    .app-topbar {
-      padding: 12px 16px;
+    .preview-bar {
+      padding: 13px 20px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.02);
+      font-size: 12.5px;
+      color: var(--ink-muted);
     }
 
-    .app-topbar-title {
-      font-size: 13.5px;
-      font-weight: 700;
+    .preview-bar strong {
+      color: var(--ink);
+      font-weight: 600;
     }
 
-    .app-topbar-sub {
-      font-size: 11px;
-      color: var(--ink-soft);
-    }
-
-    .app-badge {
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: var(--indigo-soft);
-      color: var(--indigo);
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .app-body {
-      padding: 16px;
-      background: var(--bg);
+    .preview-kpis {
       display: grid;
-      gap: 12px;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border);
     }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .kpi {
+      padding: 20px 22px;
     }
 
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+    .kpi + .kpi {
+      border-left: 1px solid var(--border);
     }
 
     .kpi-label {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--ink-soft);
-      font-weight: 600;
       margin-bottom: 4px;
     }
 
-    .kpi-value {
-      font-size: 17px;
-      font-weight: 800;
+    .kpi-num {
+      font-size: 22px;
+      font-weight: 700;
       letter-spacing: -0.02em;
+      color: var(--ink);
     }
 
-    .kpi-note {
-      font-size: 10.5px;
-      color: var(--ink-soft);
-      margin-top: 2px;
+    .kpi-num.green { color: var(--emerald); }
+    .kpi-num.red { color: var(--rose); }
+
+    .preview-list {
+      padding: 4px 22px;
     }
 
-    .text-emerald { color: var(--emerald); }
-    .text-rose { color: var(--rose); }
-    .text-indigo { color: var(--indigo); }
-
-    .mini-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-
-    .mini-head {
+    .row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+      font-size: 14px;
+    }
+
+    .row + .row {
+      border-top: 1px solid var(--border);
+    }
+
+    .row-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .row-title {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .row-sub {
       font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    .chart-bars {
-      height: 76px;
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 10px;
-      align-items: end;
-    }
-
-    .bar-pair {
-      display: flex;
-      align-items: end;
-      justify-content: center;
-      gap: 3px;
-      height: 100%;
-    }
-
-    .bar {
-      width: 9px;
-      border-radius: 3px 3px 0 0;
-    }
-
-    .bar-sales { background: var(--emerald); }
-    .bar-exp { background: var(--rose); }
-
-    .party-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .party-name {
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-
-    .party-meta {
-      font-size: 11px;
       color: var(--ink-soft);
     }
 
-    .status-chips {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .chip {
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .chip-paid { background: var(--emerald-soft); color: var(--emerald); }
-    .chip-due { background: var(--rose-soft); color: var(--rose); }
-    .chip-remind { background: var(--amber-soft); color: var(--amber); }
-
-    .reminder-toast {
-      margin-top: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
+    .row-right {
       display: flex;
       align-items: center;
-      gap: 10px;
-      box-shadow: var(--shadow-card);
-      font-size: 12.5px;
+      gap: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .badge-paid {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+    }
+
+    .badge-due {
+      background: var(--rose-bg);
+      color: var(--rose);
+      border: 1px solid rgba(251, 113, 133, 0.25);
     }
 
     /* Sections */
     .section {
-      padding: 56px 0;
+      padding: 72px 0;
     }
 
-    .section-head {
-      max-width: 620px;
-      margin-bottom: 32px;
-    }
-
-    .section-kicker {
-      font-size: 12.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--indigo);
-      margin-bottom: 8px;
-    }
-
-    h2 {
+    .section-title {
       margin: 0 0 10px;
       font-size: clamp(26px, 3vw, 34px);
       letter-spacing: -0.025em;
-      line-height: 1.15;
+      font-weight: 700;
+      color: var(--ink);
     }
 
-    .section-desc {
-      margin: 0;
+    .section-lead {
+      margin: 0 0 40px;
       color: var(--ink-muted);
-      font-size: 15.5px;
+      font-size: 16px;
+      max-width: 540px;
     }
 
-    /* Features Grid */
-    .features-grid {
+    /* Dark Glass Feature Grid */
+    .features {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
+      gap: 14px;
     }
 
-    .feature-card {
-      background: var(--surface);
+    .feature {
+      background: var(--surface-glass);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 14px;
       padding: 22px;
-      box-shadow: var(--shadow-card);
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .feature:hover {
+      border-color: var(--border-strong);
+      background: rgba(15, 23, 42, 0.96);
     }
 
     .feature-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      color: #a5b4fc;
       display: grid;
       place-items: center;
       margin-bottom: 14px;
-      font-size: 18px;
     }
 
-    .feature-card h3 {
+    .feature h3 {
       margin: 0 0 6px;
-      font-size: 16px;
-      letter-spacing: -0.01em;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ink);
     }
 
-    .feature-card p {
+    .feature p {
       margin: 0;
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--ink-muted);
     }
 
-    /* Stats Strip */
-    .stats-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-top: 28px;
-    }
-
-    .stat-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-    }
-
-    .stat-num {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--ink);
-      letter-spacing: -0.02em;
-    }
-
-    .stat-label {
-      font-size: 13px;
-      color: var(--ink-soft);
-      margin-top: 2px;
-    }
-
     /* Download Card */
-    .download-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .download-box {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(15, 23, 42, 0.92) 55%);
+      border: 1px solid rgba(99, 102, 241, 0.28);
       border-radius: 18px;
-      padding: 36px;
-      box-shadow: var(--shadow-card);
+      padding: 40px;
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 32px;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 36px;
       align-items: center;
     }
 
+    .install-meta {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .install-meta code {
+      color: #c7d2fe;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+    }
+
     .steps {
-      display: grid;
-      gap: 14px;
+      list-style: none;
       margin: 0;
       padding: 0;
-      list-style: none;
+      display: grid;
+      gap: 10px;
     }
 
     .step {
-      display: flex;
+      display: grid;
+      grid-template-columns: 28px 1fr;
       gap: 12px;
-      align-items: flex-start;
-      padding: 12px 14px;
-      background: var(--bg);
-      border: 1px solid var(--border);
+      padding: 14px 16px;
       border-radius: 12px;
-      font-size: 14px;
+      background: rgba(11, 17, 32, 0.55);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
     }
 
-    .step-num {
+    .step-index {
       width: 24px;
       height: 24px;
       border-radius: 999px;
-      background: var(--indigo);
-      color: #ffffff;
+      background: rgba(99, 102, 241, 0.2);
+      color: #c7d2fe;
       font-size: 12px;
       font-weight: 700;
       display: grid;
       place-items: center;
-      flex-shrink: 0;
       margin-top: 1px;
     }
 
-    .apk-meta {
-      margin-top: 12px;
-      font-size: 12.5px;
-      color: var(--ink-soft);
+    .step strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .step span {
+      color: var(--ink-muted);
     }
 
     /* FAQ */
-    .faq-list {
-      display: grid;
-      gap: 10px;
-      max-width: 780px;
+    .faq {
+      max-width: 740px;
     }
 
     details {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+    }
+
+    details:first-child {
+      border-top: 1px solid var(--border);
     }
 
     summary {
       cursor: pointer;
-      font-weight: 600;
-      font-size: 15px;
       list-style: none;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      font-size: 15.5px;
+      font-weight: 600;
+      gap: 16px;
+      color: var(--ink);
     }
 
     summary::-webkit-details-marker {
@@ -592,9 +504,9 @@
 
     summary::after {
       content: "+";
-      font-size: 18px;
+      font-size: 20px;
+      font-weight: 400;
       color: var(--ink-soft);
-      font-weight: 500;
     }
 
     details[open] summary::after {
@@ -605,15 +517,16 @@
       margin: 10px 0 0;
       font-size: 14px;
       color: var(--ink-muted);
+      max-width: 640px;
     }
 
     /* Footer */
-    .site-footer {
+    .footer {
       border-top: 1px solid var(--border);
-      padding: 28px 0;
-      margin-top: 24px;
-      color: var(--ink-soft);
+      padding: 30px 0;
+      margin-top: 16px;
       font-size: 13.5px;
+      color: var(--ink-soft);
     }
 
     .footer-inner {
@@ -626,7 +539,7 @@
 
     .footer-links {
       display: flex;
-      gap: 18px;
+      gap: 20px;
     }
 
     .footer-links a:hover {
@@ -634,55 +547,63 @@
     }
 
     /* Responsive */
-    @media (max-width: 920px) {
-      .hero-grid,
-      .download-card {
+    @media (max-width: 860px) {
+      .features {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .download-box {
+        grid-template-columns: 1fr;
+        padding: 28px;
+      }
+
+      .preview-kpis {
         grid-template-columns: 1fr;
       }
 
-      .features-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .stats-strip {
-        grid-template-columns: repeat(2, 1fr);
+      .kpi + .kpi {
+        border-left: none;
+        border-top: 1px solid var(--border);
       }
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 580px) {
       .nav-links {
         display: none;
       }
 
       .hero {
-        padding: 36px 0 44px;
+        padding: 58px 0 48px;
       }
 
-      .features-grid {
+      .features {
         grid-template-columns: 1fr;
       }
 
-      .download-card {
-        padding: 24px;
-      }
-
-      .btn-lg {
-        width: 100%;
+      .row {
+        flex-direction: column;
+        align-items: flex-start;
       }
     }
   </style>
 </head>
 <body>
-  <!-- Sticky Header -->
-  <header class="site-header">
+  <header class="header">
     <div class="container nav">
       <a href="#top" class="brand">
-        <span class="brand-mark">AC</span>
-        <span>Arish Craft</span>
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="13" y2="17"/>
+          </svg>
+        </span>
+        <span>Invoice Maker</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="#features">Features</a>
-        <a href="#download">Install Guide</a>
+        <a href="#download">Download</a>
         <a href="#faq">FAQ</a>
       </nav>
       <a href="#download" class="btn btn-primary btn-sm">Download APK</a>
@@ -692,109 +613,84 @@
   <main id="top">
     <!-- Hero -->
     <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <div class="pill">
-            <span class="pill-dot"></span>
-            v1.0 &bull; 100% Offline Android App
-          </div>
-          <h1>Invoicing, Khata &amp; reminders. Zero internet needed.</h1>
-          <p class="hero-sub">
-            Arish Craft brings professional billing, Karobar-style party ledgers,
-            inventory tracking, PDF &amp; 80mm thermal receipts, and offline device
-            reminders together in one fast Android app.
-          </p>
-          <div class="hero-actions">
-            <!-- Update href to your hosted APK or GitHub Release link -->
-            <a
-              href="https://github.com/Baakaa333/invoice-maker/releases/latest/download/arish-craft-invoice.apk"
-              class="btn btn-primary btn-lg"
-              download="arish-craft-invoice.apk"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
-              Download Android APK
-            </a>
-            <a href="#features" class="btn btn-outline btn-lg">Explore features</a>
-          </div>
-          <div class="trust-row">
-            <span>&#10003; Local SQLite storage</span>
-            <span>&#10003; No account required</span>
-            <span>&#10003; NPR &amp; BS/AD dates</span>
-          </div>
+      <div class="container">
+        <div class="version-pill">
+          <span class="pulse-dot"></span>
+          v1.0 &middot; 100% Offline Android App
+        </div>
+        <h1>Billing &amp; Khata built<br />for speed and privacy.</h1>
+        <p class="hero-sub">
+          Create clean invoices, track paid and due balances, manage stock, and get device notification reminders—entirely offline.
+        </p>
+        <div class="hero-cta">
+          <a
+            href="https://github.com/Baakaa333/invoice-maker/releases/latest/download/invoice-maker.apk"
+            class="btn btn-primary"
+            download="invoice-maker.apk"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download Android APK
+          </a>
+          <a href="#features" class="btn btn-ghost">Explore features</a>
         </div>
 
-        <!-- Live Fintech Dashboard Mockup -->
-        <div class="preview-wrap" aria-label="App preview mockup">
-          <div class="app-frame">
-            <div class="app-topbar">
-              <div>
-                <div class="app-topbar-title">Dashboard</div>
-                <div class="app-topbar-sub">Arish Craft Studio &bull; 15 Poush 2083</div>
-              </div>
-              <span class="app-badge">BS+AD</span>
+        <!-- Dark Glass Preview -->
+        <div class="preview-shell" aria-label="Invoice Maker preview">
+          <div class="preview-card">
+            <div class="preview-bar">
+              <strong>Invoice Maker</strong>
+              <span>15 Poush 2083 &middot; Local SQLite</span>
             </div>
-            <div class="app-body">
-              <div class="kpi-grid">
-                <div class="kpi-card">
-                  <div class="kpi-label">Total receivable</div>
-                  <div class="kpi-value text-emerald tabular">Rs. 48,500</div>
-                  <div class="kpi-note">Owed by customers</div>
+            <div class="preview-kpis tabular">
+              <div class="kpi">
+                <div class="kpi-label">To receive</div>
+                <div class="kpi-num green">Rs. 48,500</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">To pay</div>
+                <div class="kpi-num red">Rs. 12,200</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Monthly sales</div>
+                <div class="kpi-num">Rs. 1,42,800</div>
+              </div>
+            </div>
+            <div class="preview-list tabular">
+              <div class="row">
+                <div class="row-main">
+                  <span class="row-title">Himalaya Print House</span>
+                  <span class="row-sub">INV-0018 &middot; 3 items</span>
                 </div>
-                <div class="kpi-card">
-                  <div class="kpi-label">Total payable</div>
-                  <div class="kpi-value text-rose tabular">Rs. 12,200</div>
-                  <div class="kpi-note">Owed to suppliers</div>
-                </div>
-                <div class="kpi-card">
-                  <div class="kpi-label">Cash &amp; bank balance</div>
-                  <div class="kpi-value text-indigo tabular">Rs. 94,300</div>
-                  <div class="kpi-note">Net liquid balance</div>
-                </div>
-                <div class="kpi-card">
-                  <div class="kpi-label">Monthly sales</div>
-                  <div class="kpi-value text-indigo tabular">Rs. 1,42,800</div>
-                  <div class="kpi-note">Poush 2083</div>
+                <div class="row-right">
+                  <span>Rs. 20,000</span>
+                  <span class="badge badge-due">Due Rs. 5,000</span>
                 </div>
               </div>
-
-              <div class="mini-card">
-                <div class="mini-head">
-                  <span>Sales vs. expenses (30 days)</span>
-                  <span style="font-size:11px;font-weight:600;color:#64748b;">
-                    <span class="text-emerald">&#9632;</span> Sales &nbsp;
-                    <span class="text-rose">&#9632;</span> Expenses
-                  </span>
+              <div class="row">
+                <div class="row-main">
+                  <span class="row-title">Everest Paper Supply</span>
+                  <span class="row-sub">INV-0017 &middot; 2 items</span>
                 </div>
-                <div class="chart-bars" aria-hidden="true">
-                  <div class="bar-pair"><div class="bar bar-sales" style="height:48%"></div><div class="bar bar-exp" style="height:26%"></div></div>
-                  <div class="bar-pair"><div class="bar bar-sales" style="height:64%"></div><div class="bar bar-exp" style="height:34%"></div></div>
-                  <div class="bar-pair"><div class="bar bar-sales" style="height:52%"></div><div class="bar bar-exp" style="height:22%"></div></div>
-                  <div class="bar-pair"><div class="bar bar-sales" style="height:78%"></div><div class="bar bar-exp" style="height:40%"></div></div>
-                  <div class="bar-pair"><div class="bar bar-sales" style="height:68%"></div><div class="bar bar-exp" style="height:30%"></div></div>
-                  <div class="bar-pair"><div class="bar bar-sales" style="height:92%"></div><div class="bar bar-exp" style="height:35%"></div></div>
+                <div class="row-right">
+                  <span>Rs. 18,400</span>
+                  <span class="badge badge-paid">Paid</span>
                 </div>
               </div>
-
-              <div class="mini-card party-row">
-                <div>
-                  <div class="party-name">Himalaya Print House</div>
-                  <div class="party-meta">INV-0018 &bull; Party Khata</div>
+              <div class="row">
+                <div class="row-main">
+                  <span class="row-title">Kathmandu Packaging</span>
+                  <span class="row-sub">INV-0016 &middot; Reminder tomorrow, 10:00 AM</span>
                 </div>
-                <div class="status-chips tabular">
-                  <span class="chip chip-paid">Paid: Rs. 15,000</span>
-                  <span class="chip chip-due">Due: Rs. 5,000</span>
+                <div class="row-right">
+                  <span>Rs. 9,200</span>
+                  <span class="badge badge-paid">Paid</span>
                 </div>
               </div>
             </div>
-          </div>
-
-          <div class="reminder-toast">
-            <span class="chip chip-remind">Reminder</span>
-            <span><strong>INV-0018</strong> payment follow-up scheduled on device</span>
           </div>
         </div>
       </div>
@@ -803,115 +699,129 @@
     <!-- Features -->
     <section id="features" class="section">
       <div class="container">
-        <div class="section-head">
-          <div class="section-kicker">Everything Built In</div>
-          <h2>Made for real day-to-day billing and Khata tracking</h2>
-          <p class="section-desc">
-            Keep every invoice, customer balance, stock item, and payment reminder on your phone with zero monthly fees or cloud lock-in.
-          </p>
-        </div>
+        <h2 class="section-title">Everything in one offline app</h2>
+        <p class="section-lead">No login, no cloud lock-in, no monthly fees. Built for reliable day-to-day billing.</p>
 
-        <div class="features-grid">
-          <article class="feature-card">
-            <div class="feature-icon" style="background:var(--indigo-soft);color:var(--indigo);">&#128196;</div>
-            <h3>Invoices, Estimates &amp; 3 PDF Templates</h3>
-            <p>Generate Modern A4, Classic Ledger, or Compact Thermal 80mm PDFs with 13% VAT/PAN, discounts, shipping, payment QR, signature, and line-item image URLs.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon" style="background:var(--emerald-soft);color:var(--emerald);">&#128101;</div>
-            <h3>Parties &amp; Khata Ledger</h3>
-            <p>Separate Customers and Suppliers with clear Paid and Due totals, running balance timelines, and one-tap WhatsApp/SMS payment reminders.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon" style="background:var(--amber-soft);color:var(--amber);">&#128276;</div>
-            <h3>Device Notification Reminders</h3>
-            <p>Schedule offline reminders for invoices, party dues, pending orders, stock restocks, payments, and expenses directly to your device.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon" style="background:var(--indigo-soft);color:var(--indigo);">&#128230;</div>
-            <h3>Inventory &amp; Low-Stock Alerts</h3>
-            <p>Track SKU, purchase and selling price, units, and current stock. Quantities deduct automatically whenever an invoice is issued.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon" style="background:var(--rose-soft);color:var(--rose);">&#128202;</div>
-            <h3>6 Reports &amp; CSV / PDF Export</h3>
-            <p>Instant Sales Summary, Purchase Summary, Day Book, Party Statement, Profit &amp; Loss, and Stock Summary with one-click exports.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon" style="background:var(--emerald-soft);color:var(--emerald);">&#128274;</div>
-            <h3>100% Offline &amp; Local Backup</h3>
-            <p>Stored privately on your phone with SQLite. Edit any invoice before or after saving and export your backup file anytime.</p>
-          </article>
-        </div>
-
-        <div class="stats-strip">
-          <div class="stat-box">
-            <div class="stat-num">100% Offline</div>
-            <div class="stat-label">Works without Wi-Fi or data</div>
+        <div class="features">
+          <div class="feature">
+            <div class="feature-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+            </div>
+            <h3>Invoices &amp; 3 PDF templates</h3>
+            <p>Modern A4, Classic Ledger, and 80mm thermal PDFs with 13% VAT/PAN, QR payment, signature, and line-item image URLs.</p>
           </div>
-          <div class="stat-box">
-            <div class="stat-num">3 Templates</div>
-            <div class="stat-label">Modern, Classic &amp; Thermal 80mm</div>
+
+          <div class="feature">
+            <div class="feature-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+              </svg>
+            </div>
+            <h3>Party Khata ledger</h3>
+            <p>Customers and suppliers with clear paid and due totals, running balances, and one-tap WhatsApp or SMS reminders.</p>
           </div>
-          <div class="stat-box">
-            <div class="stat-num">BS + AD</div>
-            <div class="stat-label">Dual Nepali &amp; English dates</div>
+
+          <div class="feature">
+            <div class="feature-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </div>
+            <h3>Device reminders</h3>
+            <p>Offline device notifications for due invoices, party follow-ups, orders, payments, expenses, and low stock.</p>
           </div>
-          <div class="stat-box">
-            <div class="stat-num">Free Forever</div>
-            <div class="stat-label">No sign-up or subscriptions</div>
+
+          <div class="feature">
+            <div class="feature-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              </svg>
+            </div>
+            <h3>Inventory &amp; stock alerts</h3>
+            <p>Track SKUs, buy/sell pricing, and low-stock items. Stock deducts automatically when an invoice is created.</p>
+          </div>
+
+          <div class="feature">
+            <div class="feature-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="20" x2="18" y2="10"/>
+                <line x1="12" y1="20" x2="12" y2="4"/>
+                <line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+            </div>
+            <h3>Reports &amp; exports</h3>
+            <p>Sales, Purchases, Day Book, Party Statement, Profit &amp; Loss, and Stock Summary exported to PDF or CSV.</p>
+          </div>
+
+          <div class="feature">
+            <div class="feature-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
+            <h3>Private local backup</h3>
+            <p>Stored safely on your phone with SQLite. Edit any invoice anytime and export a backup copy whenever needed.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Download & Install Guide -->
+    <!-- Download -->
     <section id="download" class="section">
       <div class="container">
-        <div class="download-card">
+        <div class="download-box">
           <div>
-            <div class="section-kicker">Direct Android Download</div>
-            <h2>Download Arish Craft APK</h2>
-            <p class="section-desc" style="margin-bottom:24px;">
-              Install the latest offline Android build directly on your phone. Works on Android 8.0 and above.
+            <h2 class="section-title">Download Invoice Maker</h2>
+            <p class="section-lead" style="margin-bottom:24px;">
+              Install the latest Android APK directly on your device and start billing offline right away.
             </p>
-            <div class="hero-actions" style="margin-bottom:0;">
+            <div class="hero-cta" style="margin-bottom:0;justify-content:flex-start;">
               <a
-                href="https://github.com/Baakaa333/invoice-maker/releases/latest/download/arish-craft-invoice.apk"
-                class="btn btn-primary btn-lg"
-                download="arish-craft-invoice.apk"
+                href="https://github.com/Baakaa333/invoice-maker/releases/latest/download/invoice-maker.apk"
+                class="btn btn-primary"
+                download="invoice-maker.apk"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                   <polyline points="7 10 12 15 17 10"/>
                   <line x1="12" y1="15" x2="12" y2="3"/>
                 </svg>
                 Download APK (v1.0)
               </a>
-              <a href="https://github.com/Baakaa333/invoice-maker" class="btn btn-outline btn-lg" target="_blank" rel="noopener">
-                View on GitHub
+              <a href="https://github.com/Baakaa333/invoice-maker" class="btn btn-ghost" target="_blank" rel="noopener">
+                GitHub
               </a>
             </div>
-            <div class="apk-meta">File: <code>arish-craft-invoice.apk</code> &bull; Android 8.0+ &bull; Offline SQLite database</div>
+            <div class="install-meta">Android 8.0+ &middot; <code>invoice-maker.apk</code> &middot; BS &amp; AD dates</div>
           </div>
 
           <ol class="steps">
             <li class="step">
-              <span class="step-num">1</span>
-              <div><strong>Download the APK</strong><br />Tap the Download APK button and wait for the file to finish saving.</div>
+              <span class="step-index">1</span>
+              <div>
+                <strong>Download the APK</strong>
+                <span>Tap Download APK and wait for the file to finish saving.</span>
+              </div>
             </li>
             <li class="step">
-              <span class="step-num">2</span>
-              <div><strong>Allow installation</strong><br />Open the downloaded file and allow <em>Install unknown apps</em> if Android asks.</div>
+              <span class="step-index">2</span>
+              <div>
+                <strong>Allow installation</strong>
+                <span>Open the file and allow unknown apps if Android prompts.</span>
+              </div>
             </li>
             <li class="step">
-              <span class="step-num">3</span>
-              <div><strong>Start billing offline</strong><br />Open Arish Craft, allow notifications for reminders, and set up your business profile.</div>
+              <span class="step-index">3</span>
+              <div>
+                <strong>Enable reminders &amp; start</strong>
+                <span>Open Invoice Maker, allow notifications, and add your business info.</span>
+              </div>
             </li>
           </ol>
         </div>
@@ -921,39 +831,31 @@
     <!-- FAQ -->
     <section id="faq" class="section">
       <div class="container">
-        <div class="section-head">
-          <div class="section-kicker">FAQ</div>
-          <h2>Common questions</h2>
-        </div>
-
-        <div class="faq-list">
+        <h2 class="section-title" style="margin-bottom:24px;">FAQ</h2>
+        <div class="faq">
           <details open>
-            <summary>Does Arish Craft require internet to run?</summary>
-            <p>No. All invoices, parties, Khata entries, inventory products, reports, PDF generation, and reminders run locally on your device using SQLite. Internet is only needed if you paste external image URLs on line items.</p>
+            <summary>Does it work completely offline?</summary>
+            <p>Yes. Invoices, parties, Khata balances, inventory, reports, PDF export, and reminders run locally with SQLite. Internet is only needed if you paste external image URLs on line items.</p>
           </details>
           <details>
-            <summary>How do I keep my data safe?</summary>
-            <p>Go to Settings to export a local backup file of your database, or export reports to PDF and Excel/CSV anytime so your records are never lost.</p>
+            <summary>Can I edit an invoice after saving it?</summary>
+            <p>Yes. Edit any invoice or estimate from the Invoices list or detail screen, and your party paid and due totals update automatically.</p>
           </details>
           <details>
-            <summary>Can I edit an invoice after creating it?</summary>
-            <p>Yes. You can edit any invoice or estimate directly from the Invoices list or from inside the invoice detail screen, and your party Paid/Due balances update automatically.</p>
-          </details>
-          <details>
-            <summary>Why are device notifications supported?</summary>
-            <p>When you set a reminder on an invoice, party, order, payment, expense, or stock item, Arish Craft schedules a local notification right on your device so you don't miss a follow-up.</p>
+            <summary>How do I back up my data?</summary>
+            <p>Export your local database backup file from Settings, or export reports to PDF and Excel/CSV anytime.</p>
           </details>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="footer">
     <div class="container footer-inner">
-      <div>&copy; 2026 Arish Craft Studio &bull; Built with Flutter</div>
+      <span>&copy; 2026 Invoice Maker</span>
       <div class="footer-links">
         <a href="#features">Features</a>
-        <a href="#download">Download APK</a>
+        <a href="#download">Download</a>
         <a href="https://github.com/Baakaa333/invoice-maker" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
