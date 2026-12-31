@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.example.arish_craft_invoice"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
