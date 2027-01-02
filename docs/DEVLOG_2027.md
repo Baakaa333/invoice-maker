@@ -2,3 +2,4 @@
 
 - `2027-01-02T10:10:00Z` **docs(devlog)**: initialize 2027 maintenance log (#01)
 - `2027-01-02T10:55:00Z` **chore(docs)**: verify FiscalYearLabel century rollover padding (#02)
+- `2027-01-02T11:40:00Z` **chore(docs)**: review invoice sequence 2027 year prefix formatting (#03)
